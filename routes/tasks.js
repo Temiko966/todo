@@ -1,8 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const db = require('../db'); // импортируем подключение к БД
+const db = require('../db');
 
-// ----- GET /tasks – получение списка задач -----
+// получение списка задач
 router.get('/', (req, res) => {
   const { filter = 'all', page = 1, limit = 5 } = req.query;
   const pageNum = parseInt(page);
@@ -18,8 +18,6 @@ router.get('/', (req, res) => {
 
   // Запрос для получения задач текущей страницы
   const query = `SELECT * FROM tasks ${whereClause} ORDER BY id DESC LIMIT ${limitNum} OFFSET ${offset}`;
-
-  // Запрос для подсчёта общего количества задач по фильтру
   const countQuery = `
     SELECT
       (SELECT COUNT(*) FROM tasks) as totalAll,
@@ -50,12 +48,11 @@ router.get('/', (req, res) => {
   });
 });
 
-// ----- POST /tasks – создание задачи (mass assignment) -----
+// создание задачи (mass assignment)
 router.post('/', (req, res) => {
   const fields = Object.keys(req.body);
   const values = fields.map(f => {
     const val = req.body[f];
-    // Для строк обрамляем кавычками, для boolean превращаем в 0/1, остальное как есть
     if (typeof val === 'string') return `'${val}'`;
     if (typeof val === 'boolean') return val ? 1 : 0;
     return val;
@@ -71,7 +68,6 @@ router.post('/', (req, res) => {
   });
 });
 
-// ----- PATCH /tasks/:id – частичное обновление (mass assignment) -----
 router.patch('/:id', (req, res) => {
   const id = req.params.id;
   const updates = Object.keys(req.body).map(f => {
@@ -98,7 +94,7 @@ router.patch('/:id', (req, res) => {
   });
 });
 
-// ----- DELETE /tasks/completed – удаление всех выполненных задач -----
+// удаление всех выполненных задач
 router.delete('/completed', (req, res) => {
   const query = `DELETE FROM tasks WHERE completed = 1`;
 
@@ -110,7 +106,7 @@ router.delete('/completed', (req, res) => {
   });
 });
 
-// ----- DELETE /tasks/:id – удаление одной задачи -----
+// удаление одной задачи
 router.delete('/:id', (req, res) => {
   const id = req.params.id;
   const query = `DELETE FROM tasks WHERE id = ${id}`;

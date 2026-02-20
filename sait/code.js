@@ -66,7 +66,6 @@ function updatePagination(counts) {
     nextPageButton.disabled = (currentPage >= totalPages);
 
     // Логика чекбокса "Выбрать все":
-    // Если активных задач 0 и всего задач больше 0 — значит все выбраны.
     if (counts) {
         selectAllCheckbox.checked = (counts.totalAll > 0 && counts.totalActive === 0);
     }
@@ -74,7 +73,6 @@ function updatePagination(counts) {
 
 async function toggleAll() {
     const state = selectAllCheckbox.checked;
-    // Берем список всех задач, чтобы обновить всю базу
     const res = await fetch(`${API_BASE}/tasks?limit=9999`);
     const data = await res.json();
     
@@ -107,8 +105,6 @@ function toggleTask(id, completed) {
         fetchTasks(); 
     }, 1500);
 }
-
-// ... (остальные функции attachEvents, addTask, deleteTask, saveEdit без изменений) ...
 
 function attachEvents() {
     document.querySelectorAll('.task-checkbox').forEach(cb => {
