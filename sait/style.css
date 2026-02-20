@@ -1,0 +1,245 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.container {
+    background-color: #e6ffe6;
+    border-radius: 8px;
+    border: 2px solid #047c0a4f;
+    padding: 30px;
+    margin-top: 20px;
+}
+
+h1 {
+    text-align: center;
+    color: #2c3e50;
+    padding-bottom: 15px;
+}
+
+.input-section {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+    flex-direction: column;
+}
+
+#taskInput {
+    flex-grow: 1;
+    padding: 12px 15px;
+    font-size: 16px;
+    border: 1px solid #ddd;
+    border-radius: 4px 0 0 4px;
+    outline: none;
+    transition: border 0.3s;
+}
+
+#taskInput:focus {
+    border-color: #047c0a4f;
+}
+
+#addButton {
+    background-color: #259216;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 0 4px 4px 0;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    width: 100%;
+}
+
+#addButton:hover {
+    background-color: #2aac18;
+}
+
+.controls {
+    display: flex;
+    gap: 25px;
+}
+
+.select-all {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    justify-content: center;
+}
+
+.select-all label {
+    margin-left: 8px;
+    cursor: pointer;
+}
+
+#selectAll {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+#deleteSelected {
+    background-color: #e74c3c;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    width: 100%;
+}
+
+#deleteSelected:hover {
+    background-color: #c0392b;
+}
+
+.tabs {
+    display: flex;
+    border-bottom: 1px solid #ddd;
+    margin-bottom: 20px;
+}
+
+.tab {
+    flex: 1;
+    text-align: center;
+    padding: 12px 0;
+    cursor: pointer;
+    background-color: #f8f9fa;
+    border: 1px solid transparent;
+    border-bottom: none;
+    transition: all 0.3s;
+}
+
+.tab:first-child {
+    border-radius: 4px 0 0 0;
+}
+
+.tab:last-child {
+    border-radius: 0 4px 0 0;
+}
+
+.tab.active {
+    background-color: #fffed1;
+    border-color: #ddd;
+    color: #86840b;
+    font-weight: 600;
+    border-top: 2px solid #f5f123;
+}
+
+.tab:hover:not(.active) {
+    background-color: #e9ecef;
+}
+
+.task-counter {
+    background-color: #f5f123;
+    color: #86840b;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    margin-left: 8px;
+}
+
+.task-list {
+    min-height: 300px;
+}
+
+.task-item {
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    border-bottom: 1px solid #eee;
+    transition: background-color 0.2s;
+}
+
+.task-item:hover {
+    background-color: #259216;
+}
+
+.task-checkbox {
+    width: 20px;
+    height: 20px;
+    margin-right: 15px;
+    cursor: pointer;
+}
+
+.task-text {
+    flex-grow: 1;
+    padding: 5px 0;
+    word-break: break-word;
+    max-width: 70%;
+    cursor: pointer;
+}
+
+.task-text.editing {
+    background-color: #fffde7;
+    padding: 8px;
+    border: 1px dashed #ffc107;
+    border-radius: 4px;
+}
+
+.task-text.completed-text {
+    text-decoration: line-through;
+}
+
+.delete-task {
+    background-color: #e74c3c;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-top: 20px;
+}
+
+.pagination button {
+    background-color: #f8f9fa;
+    border: 1px solid #ddd;
+    color: #333;
+    padding: 8px 16px;
+    margin: 0 5px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background-color 0.3s;
+}
+
+.pagination button:hover:not(:disabled) {
+    background-color: #e9ecef;
+}
+
+.pagination button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.page-info {
+    margin: 0 15px;
+    font-size: 14px;
+    color: #666;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #7f8c8d;
+}
+
+.empty-state h3 {
+    margin-bottom: 10px;
+    color: #95a5a6;
+}

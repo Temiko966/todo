@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TODO-моея</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>TODO-приложение</h1>
+        <div class="input-section">
+            <input type="text" id="taskInput" placeholder="Введите новую задачу (макс. 250 символов)" maxlength="250">
+            <div class="controls">
+                <button id="addButton">Добавить</button>
+                <button id="deleteSelected">Удалить</button>
+                <div class="select-all">
+                    <input type="checkbox" id="selectAll">
+                    <label for="selectAll">Выбрать все</label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" data-filter="all">
+                Все задачи <span class="task-counter" id="all-counter">0</span>
+            </div>
+            <div class="tab" data-filter="active">
+                Активные <span class="task-counter" id="active-counter">0</span>
+            </div>
+            <div class="tab" data-filter="completed">
+                Выполненные <span class="task-counter" id="completed-counter">0</span>
+            </div>
+        </div>
+        
+        <div class="task-list" id="taskList">
+            <div class="empty-state">
+                <h3>Нет задач</h3>
+                <p>Добавьте свою первую задачу, используя поле ввода выше</p>
+            </div>
+        </div>
+        
+        <div class="pagination">
+            <button id="prevPage" disabled>← Назад</button>
+            <span class="page-info">Страница <span id="currentPage">1</span></span>
+            <button id="nextPage" disabled>Вперёд →</button>
+        </div>
+    </div>
+</body>
+ <script src="code.js" defer></script>
+</html>

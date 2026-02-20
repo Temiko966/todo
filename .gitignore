@@ -1,0 +1,23 @@
+# Зависимости
+node_modules/
+
+# Логи и базы данных (опционально)
+*.db
+*.db-journal
+
+# Файлы, связанные с установкой Node.js
+node.exe
+nodevars.bat
+install_tools.bat
+corepack
+corepack.cmd
+npm*
+npx*
+*.msi
+
+# Системные файлы
+.DS_Store
+Thumbs.db
+
+*.docx
+~$*
