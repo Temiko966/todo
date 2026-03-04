@@ -2,123 +2,98 @@ const express = require('express');
 const router = express.Router();
 const db = require('../db');
 
-// получение списка задач
+// GET /tasks?filter=all&page=1&limit=5
 router.get('/', (req, res) => {
   const { filter = 'all', page = 1, limit = 5 } = req.query;
-  const pageNum = parseInt(page);
-  const limitNum = parseInt(limit);
+  const pageNum = Math.max(1, parseInt(page) || 1);
+  const limitNum = Math.max(1, parseInt(limit) || 5);
   const offset = (pageNum - 1) * limitNum;
 
   let whereClause = '';
+  let params = [];
   if (filter === 'active') {
-    whereClause = 'WHERE completed = 0';
+    whereClause = 'WHERE completed = ?';
+    params.push(0);
   } else if (filter === 'completed') {
-    whereClause = 'WHERE completed = 1';
+    whereClause = 'WHERE completed = ?';
+    params.push(1);
   }
 
-  // Запрос для получения задач текущей страницы
-  const query = `SELECT * FROM tasks ${whereClause} ORDER BY id DESC LIMIT ${limitNum} OFFSET ${offset}`;
-  const countQuery = `
-    SELECT
-      (SELECT COUNT(*) FROM tasks) as totalAll,
-      (SELECT COUNT(*) FROM tasks WHERE completed = 0) as totalActive,
-      (SELECT COUNT(*) FROM tasks WHERE completed = 1) as totalCompleted
-  `;
+  // ЗАЩИТА ОТ SQLi: использование ? для LIMIT и OFFSET
+  const query = `SELECT * FROM tasks ${whereClause} ORDER BY id DESC LIMIT ? OFFSET ?`;
+  const finalParams = [...params, limitNum, offset];
 
-  db.all(query, (err, rows) => {
-    if (err) {
-      return res.status(500).json({ error: err.message });
-    }
+  db.all(query, finalParams, (err, rows) => {
+    if (err) return res.status(500).json({ error: err.message });
 
-    db.get(countQuery, (err, counts) => {
-      if (err) {
-        return res.status(500).json({ error: err.message });
-      }
+    db.get(`SELECT 
+      (SELECT COUNT(*) FROM tasks) AS totalAll,
+      (SELECT COUNT(*) FROM tasks WHERE completed = 0) AS totalActive,
+      (SELECT COUNT(*) FROM tasks WHERE completed = 1) AS totalCompleted
+    `, (err, counts) => {
+      if (err) return res.status(500).json({ error: err.message });
 
-      const total = filter === 'active'
-        ? counts.totalActive
-        : (filter === 'completed' ? counts.totalCompleted : counts.totalAll);
+      const total = filter === 'active' ? counts.totalActive :
+                    filter === 'completed' ? counts.totalCompleted :
+                    counts.totalAll;
 
       res.json({
         tasks: rows.map(row => ({ ...row, completed: row.completed === 1 })),
-        total: total,
-        counts: counts || { totalAll: 0, totalActive: 0, totalCompleted: 0 }
+        total,
+        counts
       });
     });
   });
 });
 
-// создание задачи (mass assignment)
+// POST /tasks
 router.post('/', (req, res) => {
-  const fields = Object.keys(req.body);
-  const values = fields.map(f => {
-    const val = req.body[f];
-    if (typeof val === 'string') return `'${val}'`;
-    if (typeof val === 'boolean') return val ? 1 : 0;
-    return val;
-  });
+  const text = String(req.body.text || '').trim();
 
-  const query = `INSERT INTO tasks (${fields.join(', ')}) VALUES (${values.join(', ')})`;
+  // ЗАЩИТА ОТ DoS: ограничение длины строки, чтобы не перегружать БД и рендер
+  if (text.length > 250) {
+    return res.status(400).json({ error: "Текст слишком длинный (макс. 250 симв.)" });
+  }
 
-  db.run(query, function(err) {
-    if (err) {
-      return res.status(500).json({ error: err.message });
-    }
+  // ЗАЩИТА ОТ SQLi: параметры передаются отдельным массивом
+  db.run(`INSERT INTO tasks (text, completed) VALUES (?, ?)`, [text, 0], function(err) {
+    if (err) return res.status(500).json({ error: err.message });
     res.json({ id: this.lastID, status: 'ok' });
   });
 });
 
+// PATCH /tasks/:id
 router.patch('/:id', (req, res) => {
-  const id = req.params.id;
-  const updates = Object.keys(req.body).map(f => {
-    const val = req.body[f];
-    if (typeof val === 'string') return `${f} = '${val}'`;
-    if (typeof val === 'boolean') return `${f} = ${val ? 1 : 0}`;
-    return `${f} = ${val}`;
-  });
+  const id = parseInt(req.params.id);
+  db.get("SELECT * FROM tasks WHERE id = ?", [id], (err, task) => {
+    if (err) return res.status(500).json({ error: err.message });
+    if (!task) return res.status(404).json({ error: "Задача не найдена" });
 
-  if (updates.length === 0) {
-    return res.status(400).json({ error: 'Нет полей для обновления' });
-  }
+    const newText = req.body.text !== undefined ? String(req.body.text) : task.text;
+    const newCompleted = req.body.completed !== undefined ? (req.body.completed ? 1 : 0) : task.completed;
 
-  const query = `UPDATE tasks SET ${updates.join(', ')} WHERE id = ${id}`;
-
-  db.run(query, function(err) {
-    if (err) {
-      return res.status(500).json({ error: err.message });
-    }
-    if (this.changes === 0) {
-      return res.status(404).json({ error: 'Задача не найдена' });
-    }
-    res.json({ status: 'ok' });
+    // ЗАЩИТА ОТ SQLi: идентификатор и данные экранируются драйвером БД через ?
+    db.run("UPDATE tasks SET text = ?, completed = ? WHERE id = ?", [newText, newCompleted, id], function(err) {
+      if (err) return res.status(500).json({ error: err.message });
+      res.json({ status: "ok" });
+    });
   });
 });
 
-// удаление всех выполненных задач
-router.delete('/completed', (req, res) => {
-  const query = `DELETE FROM tasks WHERE completed = 1`;
-
-  db.run(query, function(err) {
-    if (err) {
-      return res.status(500).json({ error: err.message });
-    }
-    res.json({ status: 'ok', deleted: this.changes });
-  });
-});
-
-// удаление одной задачи
+// DELETE /tasks/:id
 router.delete('/:id', (req, res) => {
-  const id = req.params.id;
-  const query = `DELETE FROM tasks WHERE id = ${id}`;
-
-  db.run(query, function(err) {
-    if (err) {
-      return res.status(500).json({ error: err.message });
-    }
-    if (this.changes === 0) {
-      return res.status(404).json({ error: 'Задача не найдена' });
-    }
+  const id = parseInt(req.params.id);
+  db.run(`DELETE FROM tasks WHERE id = ?`, [id], function(err) {
+    if (err) return res.status(500).json({ error: err.message });
     res.json({ status: 'ok' });
+  });
+});
+
+// DELETE /tasks/completed
+router.delete('/completed', (req, res) => {
+  db.run(`DELETE FROM tasks WHERE completed = 1`, function(err) {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json({ status: 'ok', deleted: this.changes });
   });
 });
 
