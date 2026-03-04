@@ -8,6 +8,7 @@
 body {
     max-width: 800px;
     margin: 0 auto;
+    background-color: #333;
 }
 
 .container {
@@ -58,6 +59,24 @@ h1 {
 
 #addButton:hover {
     background-color: #2aac18;
+}
+
+.task-text .edit-input {
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font: inherit;
+    line-height: inherit;
+    background: #fff;
+    box-sizing: border-box;
+    outline: none;
+}
+
+.task-text .edit-input:focus {
+    border-color: #047c0a4f;
+    box-shadow: 0 0 3px rgba(4, 124, 10, 0.3);
 }
 
 .controls {
