@@ -11,11 +11,7 @@ const db = new sqlite3.Database('./tasks.db', (err) => {
         completed INTEGER
       )
     `, (err) => {
-      if (err) {
-        console.error('Ошибка создания таблицы:', err.message);
-      } else {
-        console.log('Таблица tasks готова.');
-      }
+      if (err) console.error('Ошибка создания таблицы:', err.message);
     });
   }
 });
